@@ -1,0 +1,4 @@
+name: open-loops
+version: "1.0.0"
+description: A list of things left pending that the agent reviews by itself and only mentions when something changed.
+kind: standalone
