@@ -33,7 +33,8 @@ Everything is in `<hermes home>/plugin-data/open-loops`, with 14 daily copies in
 ## Limits
 
 - Linux and macOS only: the state is locked with `fcntl`.
-- With `plugins.isolation: host`, Hermes does not offer `hermes loops`. Run `<plugin folder>/bin/loops setup --bin ~/.local/bin` instead and use `loops`.
+- Needs a Hermes that includes the plugin SDK (`hermes_sdk`).
+- In `hermes loops`, quote several values as one: `hermes loops done "ID ID"`. The `loops` command takes them loose.
 
 ## Uninstall
 

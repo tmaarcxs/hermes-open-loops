@@ -144,4 +144,32 @@ class Loops(unittest.TestCase):
         self.assertEqual(os.stat(f"{self.dir}/loops.json").st_mtime_ns, before)
 
 
+class HermesCommand(unittest.TestCase):
+    """The SDK declarations that `hermes loops` is built from."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import hermes_sdk  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("needs a Hermes with hermes_sdk")
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location("open_loops_plugin", os.path.join(root, "__init__.py"), submodule_search_locations=[root])
+        cls.mod = sys.modules["open_loops_plugin"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+
+    def argv(self, command, **values):
+        sub = next(a for a in self.mod.parser()._actions if a.dest == "cmd").choices[command]
+        return self.mod._argv(command, [a for a in sub._actions if a.dest != "help"], values)
+
+    def test_values_become_the_same_command_line(self):
+        self.assertEqual(self.argv("done", ids="a1 b2", note="it's done"), ["done", "--note=it's done", "--", "a1", "b2"])
+        self.assertEqual(self.argv("note", id="a1", text="two words"), ["note", "--", "a1", "two words"])
+        self.assertEqual(self.argv("logs", n=5), ["logs", "-n5"])
+        self.assertEqual(self.argv("list", all=True, due=False), ["list", "--all"])
+
+    def test_errors_keep_their_exit_status(self):
+        self.assertEqual(self.mod._call(["nonsense"]).status, 2)
+
 if __name__ == "__main__": unittest.main()
