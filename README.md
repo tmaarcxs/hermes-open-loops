@@ -4,7 +4,7 @@ A list of things left pending. The agent reviews it by itself and speaks only wh
 
 ## Install
 
-1. Put this folder in `<hermes home>/plugins/open-loops` and enable it: `hermes plugins enable open-loops`
+1. `hermes plugins install tmaarcxs/hermes-open-loops --enable`
 2. Create the routine: `hermes loops setup --deliver bot-chat --bin ~/.local/bin`
 3. Say who it is for: `loops config user NAME`
 
