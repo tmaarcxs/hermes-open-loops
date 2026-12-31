@@ -19,6 +19,7 @@ DEFAULTS = {   # `loops config` shows and changes them
     "quiet_hours": "23-8",     # no wakes nor messages between these hours; empty = never quiet
     "sparks": True,            # a few random wakes a day to be proactive
     "mail_command": "",        # shell command that prints the recent inbox as JSON; empty = mail is not checked
+    "guides": "",              # folder with your own mail-triage.md, news.md or spark.md; empty or missing file = the ones here
     "sources": "telegram,discord,slack,whatsapp,signal,matrix,cli,tui,gui,desktop,local",   # chats scanned for loose ends
 }
 
@@ -367,10 +368,15 @@ def cmd_captured(a):
 GUIDES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "open-loops", "references")
 
 
+def guide_path(name):
+    own = os.path.join(os.path.expanduser(CFG["guides"]), f"{name}.md") if CFG["guides"] else ""
+    return own if own and os.path.isfile(own) else f"{GUIDES}/{name}.md"
+
+
 def guide(name, before=None):
     """Pastes a reference guide into the gate output so the agent always has it for the wake reason at hand."""
     try:
-        with open(f"{GUIDES}/{name}.md") as f: txt = f.read()
+        with open(guide_path(name)) as f: txt = f.read()
         if before and before in txt: txt = txt[:txt.index(before)]
         return "\n--- GUIDE (" + name + ") ---\n" + txt.strip() + "\n--- END GUIDE ---"
     except Exception:
@@ -385,7 +391,7 @@ def _list_after(txt, head):
 
 def spark_block():
     """The random part of proactivity: a lens, a form and an energy rolled here; what to say stays with the agent."""
-    try: txt = open(f"{GUIDES}/spark.md").read()
+    try: txt = open(guide_path("spark")).read()
     except Exception: txt = ""
     lenses = _list_after(txt, "## Lenses") or ["something worth telling them"]
     forms = _list_after(txt, "## Forms") or ["a short remark"]

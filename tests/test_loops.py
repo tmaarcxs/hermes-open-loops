@@ -112,6 +112,10 @@ class Loops(unittest.TestCase):
         self.run_("config", "mail_command", """echo '{"threads":[{"messages":[{"id":"x","internalDate":"9","sender":"s","subject":"T"}]}]}'""")
         self.assertEqual(self.core("m=c.mail_fetch()[0]; print(m['id'], m['ms'], m['from'])"), ["x", "9", "s"])
 
+    def test_own_guides(self):
+        os.mkdir(f"{self.dir}/g"); open(f"{self.dir}/g/news.md", "w").write("MY NEWS RULES"); self.run_("config", "guides", f"{self.dir}/g")
+        out = " ".join(self.core("print(c.guide('news'), c.guide('mail-triage'))")); self.assertIn("MY NEWS RULES", out); self.assertIn("The gate lists new mail", out)
+
     def test_gate(self):
         for k, v in (("quiet_hours", ""), ("sparks", "off")): self.run_("config", k, v)
         self.assertIn('{"wakeAgent": false}', self.run_("gate")); i = self.add(); self.due(i); out = self.run_("gate")

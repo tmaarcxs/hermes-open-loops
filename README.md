@@ -21,6 +21,7 @@ Use `--model` and `--provider` in step 2 to run the wakes on a cheaper model.
 | `quiet_hours` | `23-8` by default. Empty: never quiet |
 | `sparks` | A few random wakes a day. `off` to disable |
 | `mail_command` | Command that prints the recent inbox as JSON. Empty: mail is not checked |
+| `guides` | Folder with your own `mail-triage.md`, `news.md` or `spark.md`, used instead of the ones included |
 | `sources` | Chats scanned for loose ends |
 
 `mail_command` prints a list of `{"id", "ms", "from", "subject", "snippet"}`, where `ms` is the date in epoch milliseconds, or Gmail threads.
