@@ -42,3 +42,7 @@ Delete the "Open loops wake" job with `hermes cron`, then `hermes plugins remove
 ## Tests
 
 `python3 -m unittest discover -s tests`
+
+## License
+
+MIT
