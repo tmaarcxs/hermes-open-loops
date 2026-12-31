@@ -14,7 +14,7 @@ class Loops(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.dir = self.tmp.name; self.addCleanup(self.tmp.cleanup)
 
     def run_(self, *args, code=0):
-        r = subprocess.run([sys.executable, "-B", "-c", RUN, *args], capture_output=True, text=True, env={**os.environ, "LOOPS_STATE_DIR": self.dir})
+        r = subprocess.run([sys.executable, "-B", "-c", RUN, *args], capture_output=True, text=True, env={**os.environ, "LOOPS_STATE_DIR": self.dir, "HERMES_HOME": self.dir})
         self.assertEqual(r.returncode, code, r.stdout + r.stderr); self.assertNotIn("Traceback", r.stderr)
         return r.stdout + r.stderr
 
@@ -94,7 +94,7 @@ class Loops(unittest.TestCase):
         self.assertIn("OK, send it", self.run_("sent", i, "--text", "x", "--new", "ha llegado el dinero"))
 
     def core(self, code):
-        r = subprocess.run([sys.executable, "-B", "-c", "import os, sys; sys.path.insert(0, os.environ['LOOPS_CODE']); from open_loops import core as c\n" + code], capture_output=True, text=True, env={**os.environ, "LOOPS_STATE_DIR": self.dir})
+        r = subprocess.run([sys.executable, "-B", "-c", "import os, sys; sys.path.insert(0, os.environ['LOOPS_CODE']); from open_loops import core as c\n" + code], capture_output=True, text=True, env={**os.environ, "LOOPS_STATE_DIR": self.dir, "HERMES_HOME": self.dir})
         self.assertEqual(r.returncode, 0, r.stderr); return r.stdout.split()
 
     def test_conversations_every_three_hours(self):
