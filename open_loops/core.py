@@ -43,6 +43,7 @@ MAIL = f"{DIR}/mail.json"
 NEWS = f"{DIR}/news.json"
 NEWS_TIMES = ["random"]   # news/deal checks: "random" = new times every day, or fixed HH:MM; the agent decides whether to say anything
 NEWS_RANDOM = ([2, 3, 4], 9 * 60, 23 * 60, 90)   # checks per day, first minute, last minute, minimum gap
+NEWS_FIRST_BY = 10 * 60 + 30   # the first check falls in the morning, so overnight news does not wait until the evening
 NEWS_SEEN_KEEP = 200
 MAIL_MAX_ATTEMPTS = 3      # a listed mail is shown at most this many wakes if never acknowledged
 MAIL_FAIL_WARN = 4         # consecutive failed scans before the agent is told
@@ -312,7 +313,8 @@ def when_delta(spec):
 def roll_news_slots():
     counts, lo, hi, gap = NEWS_RANDOM
     while True:
-        m = sorted(random.sample(range(lo, hi), random.choice(counts)))
+        first = random.randrange(lo, NEWS_FIRST_BY)
+        m = [first] + sorted(random.sample(range(first + gap, hi), random.choice(counts) - 1))
         if all(b - a >= gap for a, b in zip(m, m[1:])): return [f"{x // 60:02d}:{x % 60:02d}" for x in m]
 
 

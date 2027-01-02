@@ -143,6 +143,14 @@ class Loops(unittest.TestCase):
         for args in ((), ("list", "--all", "-v"), ("due", "--json"), ("logs",), ("search", "x")): self.run_(*args)
         self.assertEqual(os.stat(f"{self.dir}/loops.json").st_mtime_ns, before)
 
+    def test_first_news_check_is_in_the_morning(self):
+        code = ("import os, sys; sys.path.insert(0, os.environ['LOOPS_CODE']); from open_loops.core import roll_news_slots as r; "
+                "b = [r() for _ in range(500)]; m = lambda s: int(s[:2]) * 60 + int(s[3:]); "
+                "assert all('09:00' <= d[0] < '10:30' and d[-1] < '23:00' and len(d) in (2, 3, 4) for d in b); "
+                "assert all(m(y) - m(x) >= 90 for d in b for x, y in zip(d, d[1:]))")
+        r = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, env={**os.environ, "LOOPS_STATE_DIR": self.dir})
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class HermesCommand(unittest.TestCase):
     """The SDK declarations that `hermes loops` is built from."""
